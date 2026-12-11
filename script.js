@@ -6,7 +6,8 @@ let ultimosCalculos = {
     cantParal: 0,
     cantOmega: 0,
     cantRiel: 0,
-    cantLaminas: 0
+    cantLaminas: 0,
+    soloEstructura: false
 };
 
 const respaldoProductos = [
@@ -71,19 +72,29 @@ function seleccionarModulo(tipo) {
     
     const etiquetaMedida1 = document.getElementById('label-medida1');
     const contenedorTornillos = document.getElementById('contenedor-tornillos');
+    const contenedorSoloEstructura = document.getElementById('contenedor-solo-estructura');
+    const checkSoloEstructura = document.getElementById('solo-estructura');
+
+    if (checkSoloEstructura) checkSoloEstructura.checked = false;
 
     if (tipo === 'pared') {
         document.getElementById('titulo-modulo').innerText = 'Paredes con Drywall';
         if (etiquetaMedida1) etiquetaMedida1.innerText = 'Alto (m)';
         if (contenedorTornillos) contenedorTornillos.style.display = 'flex';
+        if (contenedorSoloEstructura) contenedorSoloEstructura.style.display = 'none';
     } else if (tipo === 'cielo_suspendido') {
         document.getElementById('titulo-modulo').innerText = 'Cielo Raso Suspendido (1.20x0.60)';
         if (etiquetaMedida1) etiquetaMedida1.innerText = 'Ancho (m)';
         if (contenedorTornillos) contenedorTornillos.style.display = 'none';
+        if (contenedorSoloEstructura) {
+            contenedorSoloEstructura.classList.remove('hidden');
+            contenedorSoloEstructura.style.display = 'flex';
+        }
     } else {
         document.getElementById('titulo-modulo').innerText = 'Cielo Raso Drywall';
         if (etiquetaMedida1) etiquetaMedida1.innerText = 'Ancho (m)';
         if (contenedorTornillos) contenedorTornillos.style.display = 'flex';
+        if (contenedorSoloEstructura) contenedorSoloEstructura.style.display = 'none';
     }
     
     document.getElementById('alto').value = '';
@@ -120,6 +131,9 @@ function generarResultados() {
     const checkTornillos = document.getElementById('incluir-tornillos');
     const incluirTornillos = (tipoActual !== 'cielo_suspendido') && checkTornillos && checkTornillos.checked;
 
+    const checkSoloEstructura = document.getElementById('solo-estructura');
+    const soloEstructura = (tipoActual === 'cielo_suspendido') && checkSoloEstructura && checkSoloEstructura.checked;
+
     if (!alto || !largo || alto <= 0 || largo <= 0) {
         alert('Por favor, ingresa valores válidos para las medidas.');
         return;
@@ -129,7 +143,7 @@ function generarResultados() {
     if (tipoActual === 'pared') {
         nombreProyectoRegistro = 'Paredes Drywall';
     } else if (tipoActual === 'cielo_suspendido') {
-        nombreProyectoRegistro = 'Cielo Raso Suspendido';
+        nombreProyectoRegistro = soloEstructura ? 'Cielo Raso Suspendido (Solo Estructura)' : 'Cielo Raso Suspendido';
     } else {
         nombreProyectoRegistro = 'Cielo Raso Drywall';
     }
@@ -159,7 +173,7 @@ function generarResultados() {
         const cantLaminasSimple = laminasBase;
         const cantLaminasDobleCara = laminasBase * 2;
 
-        ultimosCalculos = { cantParal, cantOmega: 0, cantRiel, cantLaminas: cantLaminasSimple };
+        ultimosCalculos = { cantParal, cantOmega: 0, cantRiel, cantLaminas: cantLaminasSimple, soloEstructura: false };
 
         const pLaminas = obtenerDatosProducto('3020002');
         const pRiel = obtenerDatosProducto('3020106');
@@ -262,23 +276,19 @@ function generarResultados() {
             </tr>
         `;
     } else if (tipoActual === 'cielo_suspendido') {
-        const cantLaminas = Math.ceil(area / 0.72);
+        const cantLaminas = soloEstructura ? 0 : Math.ceil(area / 0.72);
         const cantAngulo = Math.ceil(((alto + largo) * 2) / 3.00);
         const cantPrincipal = Math.ceil(area * 0.23);
         const cantSecundario = Math.ceil(area * 1.37);
 
-        ultimosCalculos = { cantParal: cantPrincipal, cantOmega: cantSecundario, cantRiel: cantAngulo, cantLaminas };
+        ultimosCalculos = { cantParal: cantPrincipal, cantOmega: cantSecundario, cantRiel: cantAngulo, cantLaminas, soloEstructura };
 
         const pLam = obtenerDatosProducto('3015030');
         const pPrin = obtenerDatosProducto('3015002');
         const pSec = obtenerDatosProducto('3015004');
         const pAng = obtenerDatosProducto('3015008');
 
-        const total = (cantLaminas * pLam.precio) + (cantPrincipal * pPrin.precio) + 
-                    (cantSecundario * pSec.precio) + (cantAngulo * pAng.precio);
-
-        htmlTabla = `
-            <tr><td colspan="5" style="background-color: #e2e8f0; font-weight: bold; color: #1a4472;">CÁLCULO CIELO RASO SUSPENDIDO (1.20x0.60)</td></tr>
+        const htmlLaminasSuspendido = soloEstructura ? '' : `
             <tr>
                 <td><strong>Laminas</strong></td>
                 <td>3015030</td>
@@ -286,6 +296,18 @@ function generarResultados() {
                 <td><strong>${cantLaminas}</strong></td>
                 <td style="width: 120px;">$${pLam.precio.toFixed(2)}</td>
             </tr>
+        `;
+
+        const tituloTablaSuspendido = soloEstructura
+            ? 'CÁLCULO CIELO RASO SUSPENDIDO (SOLO ESTRUCTURA)'
+            : 'CÁLCULO CIELO RASO SUSPENDIDO (1.20x0.60)';
+
+        const total = (cantLaminas * pLam.precio) + (cantPrincipal * pPrin.precio) + 
+                    (cantSecundario * pSec.precio) + (cantAngulo * pAng.precio);
+
+        htmlTabla = `
+            <tr><td colspan="5" style="background-color: #e2e8f0; font-weight: bold; color: #1a4472;">${tituloTablaSuspendido}</td></tr>
+            ${htmlLaminasSuspendido}
             <tr>
                 <td><strong>Perfil Principal</strong></td>
                 <td>3015002</td>
@@ -324,7 +346,7 @@ function generarResultados() {
         const cantParalCielo = Math.ceil((largoArea / largoPerfil) * (anchoArea / 1.20));
         const cantOmega = Math.ceil((anchoArea / largoPerfil) * (largoArea / 0.40));
 
-        ultimosCalculos = { cantParal: cantParalCielo, cantOmega: cantOmega, cantRiel: cantRielCielo, cantLaminas: cantLaminasCielo };
+        ultimosCalculos = { cantParal: cantParalCielo, cantOmega: cantOmega, cantRiel: cantRielCielo, cantLaminas: cantLaminasCielo, soloEstructura: false };
 
         const pLaminasC = obtenerDatosProducto('3020001');
         const pRielC = obtenerDatosProducto('3020100');
@@ -476,7 +498,9 @@ function verEsquemaVisual() {
         `;
 
     } else if (tipoActual === 'cielo_suspendido') {
-        tituloEsquema.innerText = 'Esquema: Cielo Raso Suspendido';
+        tituloEsquema.innerText = ultimosCalculos.soloEstructura
+            ? 'Esquema: Cielo Raso Suspendido (Solo Estructura)'
+            : 'Esquema: Cielo Raso Suspendido';
         ctx.strokeStyle = '#64748b';
         ctx.lineWidth = 1.5;
         let pX = 1.2 * scale;
@@ -621,6 +645,7 @@ function exportarEsquemaPDF() {
     
     ventanaPDF.document.close();
 }
+
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js')
