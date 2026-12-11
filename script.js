@@ -452,7 +452,6 @@ function verEsquemaVisual() {
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Fondo técnico con degradado sutil
     const gradFondo = ctx.createLinearGradient(0, 0, 0, canvas.height);
     gradFondo.addColorStop(0, '#f8fafc');
     gradFondo.addColorStop(1, '#eef2f6');
@@ -461,17 +460,51 @@ function verEsquemaVisual() {
 
     const cos30 = Math.cos(Math.PI / 6);
     const sin30 = Math.sin(Math.PI / 6);
+    const esPared = tipoActual === 'pared';
 
-    const maxW = canvas.width - 150;
-    const maxH = canvas.height - 135;
-    const anchoIsoUnit = (largo + alto) * cos30;
-    const altoIsoUnit = (largo + alto) * sin30 + (tipoActual === 'pared' ? alto * 0.68 : 26);
-    const scale = Math.min(maxW / Math.max(anchoIsoUnit, 1), maxH / Math.max(altoIsoUnit, 1), 56);
+    // Calculamos el rango real en unidades isométricas para ajustar escala y centrado
+    const minU = -0.25;
+    const maxU = largo + 0.25;
+    const minV = esPared ? -0.25 : -0.25;
+    const maxV = esPared ? 0.45 : alto + 0.25;
+    const profZ = esPared ? Math.min(alto, 2.6) * 0.72 : 0.45;
 
-    const originX = canvas.width / 2 + ((alto - largo) * cos30 * scale) / 2;
-    const originY = tipoActual === 'pared'
-        ? canvas.height * 0.67 - ((largo + alto) * sin30 * scale) / 2
-        : canvas.height * 0.54 - ((largo + alto) * sin30 * scale) / 2;
+    const esq = [
+        { u: minU, v: minV, z: 0 },
+        { u: maxU, v: minV, z: 0 },
+        { u: maxU, v: maxV, z: 0 },
+        { u: minU, v: maxV, z: 0 },
+        { u: minU, v: minV, z: profZ },
+        { u: maxU, v: minV, z: profZ },
+        { u: maxU, v: maxV, z: profZ },
+        { u: minU, v: maxV, z: profZ }
+    ];
+
+    let rawMinX = Infinity, rawMaxX = -Infinity, rawMinY = Infinity, rawMaxY = -Infinity;
+    esq.forEach(p => {
+        const rx = (p.u - p.v) * cos30;
+        const ry = (p.u + p.v) * sin30 - p.z;
+        if (rx < rawMinX) rawMinX = rx;
+        if (rx > rawMaxX) rawMaxX = rx;
+        if (ry < rawMinY) rawMinY = ry;
+        if (ry > rawMaxY) rawMaxY = ry;
+    });
+
+    const spanX = Math.max(rawMaxX - rawMinX, 0.5);
+    const spanY = Math.max(rawMaxY - rawMinY, 0.5);
+
+    const availW = canvas.width - 110;
+    const availH = canvas.height - 95;
+    const maxScale = esPared ? 64 : 96;
+    const scale = Math.min(availW / spanX, availH / spanY, maxScale);
+
+    const centerRawX = (rawMinX + rawMaxX) / 2;
+    const centerRawY = (rawMinY + rawMaxY) / 2;
+    const targetCenterX = canvas.width / 2;
+    const targetCenterY = (canvas.height - 28) / 2;
+
+    const originX = targetCenterX - centerRawX * scale;
+    const originY = targetCenterY - centerRawY * scale;
 
     function aIso(u, v, z = 0) {
         return {
@@ -513,17 +546,17 @@ function verEsquemaVisual() {
         ctx.restore();
     }
 
-    function dibujarParalVolumen(u, profZ, ala = 0.09) {
+    function dibujarParalVolumen(u, zAltura, ala = 0.09) {
         const p0 = aIso(u - ala * 0.5, 0, 0);
         const p1 = aIso(u + ala * 0.5, 0, 0);
-        const p2 = aIso(u + ala * 0.5, 0, profZ);
-        const p3 = aIso(u - ala * 0.5, 0, profZ);
+        const p2 = aIso(u + ala * 0.5, 0, zAltura);
+        const p3 = aIso(u - ala * 0.5, 0, zAltura);
         rellenarPoligonoIso([p0, p1, p2, p3], '#f59e0b', '#b45309', 1.2);
 
         const lat0 = aIso(u + ala * 0.5, 0, 0);
         const lat1 = aIso(u + ala * 0.5, ala * 0.7, 0);
-        const lat2 = aIso(u + ala * 0.5, ala * 0.7, profZ);
-        const lat3 = aIso(u + ala * 0.5, 0, profZ);
+        const lat2 = aIso(u + ala * 0.5, ala * 0.7, zAltura);
+        const lat3 = aIso(u + ala * 0.5, 0, zAltura);
         rellenarPoligonoIso([lat0, lat1, lat2, lat3], '#d97706', '#92400e', 1);
     }
 
@@ -544,26 +577,21 @@ function verEsquemaVisual() {
     if (tipoActual === 'pared') {
         tituloEsquema.innerText = 'Esquema Isométrico: Pared con Drywall';
         const cantParal = ultimosCalculos.cantParal > 0 ? ultimosCalculos.cantParal : 6;
-        const profZ = Math.min(alto, 2.6) * 0.72;
 
-        // Sombra suave en el suelo
         const sh0 = aIso(0, -0.05, 0);
         const sh1 = aIso(largo, -0.05, 0);
         const sh2 = aIso(largo, 0.35, 0);
         const sh3 = aIso(0, 0.35, 0);
         rellenarPoligonoIso([sh0, sh1, sh2, sh3], 'rgba(15, 23, 42, 0.12)', null);
 
-        // Rieles superior e inferior con volumen metálico
         dibujarRielVolumen(0, largo, 0, 0.16, 0.09);
         dibujarRielVolumen(0, largo, profZ, 0.16, -0.09);
 
-        // Parales verticales con volumen 3D
         for (let i = 0; i < cantParal; i++) {
             const u = cantParal === 1 ? largo / 2 : (i * largo) / (cantParal - 1);
             dibujarParalVolumen(u, profZ, 0.08);
         }
 
-        // Lámina de referencia translúcida a la derecha para dar realismo técnico
         const lamU0 = largo * 0.62;
         const lamU1 = largo;
         const l0 = aIso(lamU0, 0.08, 0.02);
@@ -576,7 +604,7 @@ function verEsquemaVisual() {
         ctx.fillStyle = '#001a40';
         ctx.font = 'bold 12px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(`Largo: ${largo} m  |  Alto: ${alto} m  |  Área: ${(largo * alto).toFixed(2)} m²  |  Sep. parales: ${sepTexto}`, canvas.width / 2, canvas.height - 16);
+        ctx.fillText(`Largo: ${largo} m  |  Alto: ${alto} m  |  Área: ${(largo * alto).toFixed(2)} m²  |  Sep. parales: ${sepTexto}`, canvas.width / 2, canvas.height - 14);
 
         leyendaContainer.innerHTML = `
             <div class="leyenda-item"><span class="punto-color" style="background:#001a40;"></span> Riel Superior e Inferior (Total: ${ultimosCalculos.cantRiel || 2})</div>
@@ -588,44 +616,42 @@ function verEsquemaVisual() {
             ? 'Esquema Isométrico: Cielo Raso Suspendido (Solo Estructura)'
             : 'Esquema Isométrico: Cielo Raso Suspendido (1.20×0.60)';
 
-        const elevacion = soloEstructura ? 0.45 : 0.35;
+        const elevacion = soloEstructura ? 0.42 : 0.34;
         const c00 = aIso(0, 0, elevacion);
         const cL0 = aIso(largo, 0, elevacion);
         const cLA = aIso(largo, alto, elevacion);
         const c0A = aIso(0, alto, elevacion);
 
-        // Sombra proyectada debajo de la retícula
         const s00 = aIso(0, 0, 0);
         const sL0 = aIso(largo, 0, 0);
         const sLA = aIso(largo, alto, 0);
         const s0A = aIso(0, alto, 0);
-        rellenarPoligonoIso([s00, sL0, sLA, s0A], 'rgba(15, 23, 42, 0.08)', null);
+        rellenarPoligonoIso([s00, sL0, sLA, s0A], 'rgba(15, 23, 42, 0.09)', null);
 
         if (!soloEstructura) {
-            rellenarPoligonoIso([c00, cL0, cLA, c0A], 'rgba(255, 255, 255, 0.72)', null);
+            rellenarPoligonoIso([c00, cL0, cLA, c0A], 'rgba(255, 255, 255, 0.82)', null);
         }
 
         const modU = 1.20;
         const modV = 0.60;
 
         for (let u = modU; u < largo; u += modU) {
-            trazarLineaIso(aIso(u, 0, elevacion), aIso(u, alto, elevacion), '#64748b', soloEstructura ? 2.6 : 1.6);
+            trazarLineaIso(aIso(u, 0, elevacion), aIso(u, alto, elevacion), '#64748b', soloEstructura ? 2.8 : 1.8);
         }
         for (let v = modV; v < alto; v += modV) {
-            trazarLineaIso(aIso(0, v, elevacion), aIso(largo, v, elevacion), '#2563eb', soloEstructura ? 2.1 : 1.3, soloEstructura ? [] : [4, 3]);
+            trazarLineaIso(aIso(0, v, elevacion), aIso(largo, v, elevacion), '#2563eb', soloEstructura ? 2.2 : 1.4, soloEstructura ? [] : [4, 3]);
         }
 
-        // Perfil ángulo perimetral con grosor
-        trazarLineaIso(c00, cL0, '#001a40', 4);
-        trazarLineaIso(cL0, cLA, '#001a40', 4);
-        trazarLineaIso(cLA, c0A, '#001a40', 4);
-        trazarLineaIso(c0A, c00, '#001a40', 4);
+        trazarLineaIso(c00, cL0, '#001a40', 4.2);
+        trazarLineaIso(cL0, cLA, '#001a40', 4.2);
+        trazarLineaIso(cLA, c0A, '#001a40', 4.2);
+        trazarLineaIso(c0A, c00, '#001a40', 4.2);
 
         if (soloEstructura) {
             for (let u = 0.6; u < largo; u += 1.2) {
                 for (let v = 0.6; v < alto; v += 1.2) {
                     const baseP = aIso(u, v, elevacion);
-                    trazarLineaIso(baseP, { x: baseP.x, y: baseP.y - 16 }, '#94a3b8', 1.4, [2, 2]);
+                    trazarLineaIso(baseP, { x: baseP.x, y: baseP.y - 18 }, '#94a3b8', 1.5, [2, 2]);
                 }
             }
         }
@@ -634,7 +660,7 @@ function verEsquemaVisual() {
         ctx.font = 'bold 12px sans-serif';
         ctx.textAlign = 'center';
         const modoTxt = soloEstructura ? 'Solo Estructura (Sin Láminas)' : 'Estructura + Láminas 1.20×0.60';
-        ctx.fillText(`${modoTxt}  |  Ancho: ${alto} m × Largo: ${largo} m (${(alto * largo).toFixed(2)} m²)`, canvas.width / 2, canvas.height - 16);
+        ctx.fillText(`${modoTxt}  |  Ancho: ${alto} m × Largo: ${largo} m (${(alto * largo).toFixed(2)} m²)`, canvas.width / 2, canvas.height - 14);
 
         leyendaContainer.innerHTML = `
             <div class="leyenda-item"><span class="punto-color" style="background:#001a40;"></span> Perfil Ángulo (Total: ${ultimosCalculos.cantRiel || 0})</div>
@@ -646,7 +672,7 @@ function verEsquemaVisual() {
         tituloEsquema.innerText = 'Esquema Isométrico: Cielo Raso Drywall';
         const cantParal = ultimosCalculos.cantParal > 0 ? ultimosCalculos.cantParal : 4;
         const cantOmega = ultimosCalculos.cantOmega > 0 ? ultimosCalculos.cantOmega : 8;
-        const elevacion = 0.35;
+        const elevacion = 0.34;
 
         const d00 = aIso(0, 0, elevacion);
         const dL0 = aIso(largo, 0, elevacion);
@@ -657,29 +683,29 @@ function verEsquemaVisual() {
         const pL0 = aIso(largo, 0, 0);
         const pLA = aIso(largo, alto, 0);
         const p0A = aIso(0, alto, 0);
-        rellenarPoligonoIso([p00, pL0, pLA, p0A], 'rgba(15, 23, 42, 0.08)', null);
+        rellenarPoligonoIso([p00, pL0, pLA, p0A], 'rgba(15, 23, 42, 0.09)', null);
 
-        rellenarPoligonoIso([d00, dL0, dLA, d0A], 'rgba(255, 255, 255, 0.72)', null);
+        rellenarPoligonoIso([d00, dL0, dLA, d0A], 'rgba(255, 255, 255, 0.82)', null);
 
         for (let i = 0; i < cantParal; i++) {
             const v = cantParal === 1 ? alto / 2 : (i * alto) / (cantParal - 1);
-            trazarLineaIso(aIso(0, v, elevacion), aIso(largo, v, elevacion), '#d97706', 2.8);
+            trazarLineaIso(aIso(0, v, elevacion), aIso(largo, v, elevacion), '#d97706', 3);
         }
 
         for (let i = 0; i < cantOmega; i++) {
             const u = cantOmega === 1 ? largo / 2 : (i * largo) / (cantOmega - 1);
-            trazarLineaIso(aIso(u, 0, elevacion), aIso(u, alto, elevacion), '#2563eb', 1.8);
+            trazarLineaIso(aIso(u, 0, elevacion), aIso(u, alto, elevacion), '#2563eb', 2);
         }
 
-        trazarLineaIso(d00, dL0, '#001a40', 4);
-        trazarLineaIso(dL0, dLA, '#001a40', 4);
-        trazarLineaIso(dLA, d0A, '#001a40', 4);
-        trazarLineaIso(d0A, d00, '#001a40', 4);
+        trazarLineaIso(d00, dL0, '#001a40', 4.2);
+        trazarLineaIso(dL0, dLA, '#001a40', 4.2);
+        trazarLineaIso(dLA, d0A, '#001a40', 4.2);
+        trazarLineaIso(d0A, d00, '#001a40', 4.2);
 
         ctx.fillStyle = '#001a40';
         ctx.font = 'bold 12px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(`Ancho: ${alto} m × Largo: ${largo} m  |  Área: ${(alto * largo).toFixed(2)} m²`, canvas.width / 2, canvas.height - 16);
+        ctx.fillText(`Ancho: ${alto} m × Largo: ${largo} m  |  Área: ${(alto * largo).toFixed(2)} m²`, canvas.width / 2, canvas.height - 14);
 
         leyendaContainer.innerHTML = `
             <div class="leyenda-item"><span class="punto-color" style="background:#001a40;"></span> Riel Marco (Total: ${ultimosCalculos.cantRiel || 0})</div>
