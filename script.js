@@ -37,9 +37,7 @@ async function obtenerPrecios() {
         const productosCargados = [];
 
         lineas.forEach(linea => {
-            // Separa respetando comillas (por si los precios tienen coma decimal como "1,96")
             const columnas = linea.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.trim().replace(/^"|"$/g, ''));
-            // Busca la celda que contenga un código numérico de 6 a 8 dígitos
             const idxCodigo = columnas.findIndex(c => /^\d{6,8}$/.test(c));
             
             if (idxCodigo !== -1 && columnas.length > idxCodigo + 2) {
@@ -335,7 +333,6 @@ function generarResultados() {
             </tr>
         `;
     } else {
-        // Cielo Raso Drywall
         const anchoArea = alto; 
         const largoArea = largo;
         const rendimientoLamina = 2.976;
@@ -455,21 +452,25 @@ function verEsquemaVisual() {
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    ctx.fillStyle = '#f8fafc';
+    // Fondo técnico con degradado sutil
+    const gradFondo = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    gradFondo.addColorStop(0, '#f8fafc');
+    gradFondo.addColorStop(1, '#eef2f6');
+    ctx.fillStyle = gradFondo;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     const cos30 = Math.cos(Math.PI / 6);
     const sin30 = Math.sin(Math.PI / 6);
 
-    const maxW = canvas.width - 140;
-    const maxH = canvas.height - 130;
+    const maxW = canvas.width - 150;
+    const maxH = canvas.height - 135;
     const anchoIsoUnit = (largo + alto) * cos30;
-    const altoIsoUnit = (largo + alto) * sin30 + (tipoActual === 'pared' ? alto * 0.65 : 24);
-    const scale = Math.min(maxW / Math.max(anchoIsoUnit, 1), maxH / Math.max(altoIsoUnit, 1), 58);
+    const altoIsoUnit = (largo + alto) * sin30 + (tipoActual === 'pared' ? alto * 0.68 : 26);
+    const scale = Math.min(maxW / Math.max(anchoIsoUnit, 1), maxH / Math.max(altoIsoUnit, 1), 56);
 
     const originX = canvas.width / 2 + ((alto - largo) * cos30 * scale) / 2;
     const originY = tipoActual === 'pared'
-        ? canvas.height * 0.68 - ((largo + alto) * sin30 * scale) / 2
+        ? canvas.height * 0.67 - ((largo + alto) * sin30 * scale) / 2
         : canvas.height * 0.54 - ((largo + alto) * sin30 * scale) / 2;
 
     function aIso(u, v, z = 0) {
@@ -491,7 +492,7 @@ function verEsquemaVisual() {
         ctx.restore();
     }
 
-    function rellenarPoligonoIso(puntos, fillColor, strokeColor = null, grosor = 1.5) {
+    function rellenarPoligonoIso(puntos, fillColor, strokeColor = null, grosor = 1.4) {
         if (!puntos.length) return;
         ctx.save();
         ctx.beginPath();
@@ -512,39 +513,74 @@ function verEsquemaVisual() {
         ctx.restore();
     }
 
+    function dibujarParalVolumen(u, profZ, ala = 0.09) {
+        const p0 = aIso(u - ala * 0.5, 0, 0);
+        const p1 = aIso(u + ala * 0.5, 0, 0);
+        const p2 = aIso(u + ala * 0.5, 0, profZ);
+        const p3 = aIso(u - ala * 0.5, 0, profZ);
+        rellenarPoligonoIso([p0, p1, p2, p3], '#f59e0b', '#b45309', 1.2);
+
+        const lat0 = aIso(u + ala * 0.5, 0, 0);
+        const lat1 = aIso(u + ala * 0.5, ala * 0.7, 0);
+        const lat2 = aIso(u + ala * 0.5, ala * 0.7, profZ);
+        const lat3 = aIso(u + ala * 0.5, 0, profZ);
+        rellenarPoligonoIso([lat0, lat1, lat2, lat3], '#d97706', '#92400e', 1);
+    }
+
+    function dibujarRielVolumen(uInicio, uFin, zBase, espesorCanal = 0.14, alturaPestana = 0.08) {
+        const b0 = aIso(uInicio, 0, zBase);
+        const b1 = aIso(uFin, 0, zBase);
+        const b2 = aIso(uFin, espesorCanal, zBase);
+        const b3 = aIso(uInicio, espesorCanal, zBase);
+        rellenarPoligonoIso([b0, b1, b2, b3], '#1e3a8a', '#001a40', 1.5);
+
+        const f0 = aIso(uInicio, 0, zBase);
+        const f1 = aIso(uFin, 0, zBase);
+        const f2 = aIso(uFin, 0, zBase + alturaPestana);
+        const f3 = aIso(uInicio, 0, zBase + alturaPestana);
+        rellenarPoligonoIso([f0, f1, f2, f3], '#0f294a', '#001a40', 1.2);
+    }
+
     if (tipoActual === 'pared') {
         tituloEsquema.innerText = 'Esquema Isométrico: Pared con Drywall';
         const cantParal = ultimosCalculos.cantParal > 0 ? ultimosCalculos.cantParal : 6;
         const profZ = Math.min(alto, 2.6) * 0.72;
 
-        const p00 = aIso(0, 0, 0);
-        const pL0 = aIso(largo, 0, 0);
-        const pLT = aIso(largo, 0.25, 0);
-        const p0T = aIso(0, 0.25, 0);
-        rellenarPoligonoIso([p00, pL0, pLT, p0T], '#e2e8f0', '#001a40', 2);
+        // Sombra suave en el suelo
+        const sh0 = aIso(0, -0.05, 0);
+        const sh1 = aIso(largo, -0.05, 0);
+        const sh2 = aIso(largo, 0.35, 0);
+        const sh3 = aIso(0, 0.35, 0);
+        rellenarPoligonoIso([sh0, sh1, sh2, sh3], 'rgba(15, 23, 42, 0.12)', null);
 
-        const s00 = aIso(0, 0, profZ);
-        const sL0 = aIso(largo, 0, profZ);
-        const sLT = aIso(largo, 0.25, profZ);
-        const s0T = aIso(0, 0.25, profZ);
-        rellenarPoligonoIso([s00, sL0, sLT, s0T], '#f1f5f9', '#001a40', 2);
+        // Rieles superior e inferior con volumen metálico
+        dibujarRielVolumen(0, largo, 0, 0.16, 0.09);
+        dibujarRielVolumen(0, largo, profZ, 0.16, -0.09);
 
-        trazarLineaIso(aIso(0, 0, 0), aIso(largo, 0, 0), '#001a40', 4);
-        trazarLineaIso(aIso(0, 0, profZ), aIso(largo, 0, profZ), '#001a40', 4);
-
+        // Parales verticales con volumen 3D
         for (let i = 0; i < cantParal; i++) {
             const u = cantParal === 1 ? largo / 2 : (i * largo) / (cantParal - 1);
-            trazarLineaIso(aIso(u, 0, 0), aIso(u, 0, profZ), '#d97706', 2.5);
+            dibujarParalVolumen(u, profZ, 0.08);
         }
 
+        // Lámina de referencia translúcida a la derecha para dar realismo técnico
+        const lamU0 = largo * 0.62;
+        const lamU1 = largo;
+        const l0 = aIso(lamU0, 0.08, 0.02);
+        const l1 = aIso(lamU1, 0.08, 0.02);
+        const l2 = aIso(lamU1, 0.08, profZ - 0.02);
+        const l3 = aIso(lamU0, 0.08, profZ - 0.02);
+        rellenarPoligonoIso([l0, l1, l2, l3], 'rgba(255, 255, 255, 0.42)', 'rgba(100, 116, 139, 0.55)', 1.2);
+
+        const sepTexto = alto > 3 ? '0.41 m' : '0.61 m';
         ctx.fillStyle = '#001a40';
         ctx.font = 'bold 12px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(`Largo: ${largo} m  |  Alto: ${alto} m  |  Área: ${(largo * alto).toFixed(2)} m²`, canvas.width / 2, canvas.height - 16);
+        ctx.fillText(`Largo: ${largo} m  |  Alto: ${alto} m  |  Área: ${(largo * alto).toFixed(2)} m²  |  Sep. parales: ${sepTexto}`, canvas.width / 2, canvas.height - 16);
 
         leyendaContainer.innerHTML = `
             <div class="leyenda-item"><span class="punto-color" style="background:#001a40;"></span> Riel Superior e Inferior (Total: ${ultimosCalculos.cantRiel || 2})</div>
-            <div class="leyenda-item"><span class="punto-color" style="background:#d97706;"></span> Paral Vertical (Total: ${cantParal})</div>
+            <div class="leyenda-item"><span class="punto-color" style="background:#d97706;"></span> Paral Vertical 3D (Total: ${cantParal})</div>
         `;
 
     } else if (tipoActual === 'cielo_suspendido') {
@@ -558,30 +594,38 @@ function verEsquemaVisual() {
         const cLA = aIso(largo, alto, elevacion);
         const c0A = aIso(0, alto, elevacion);
 
+        // Sombra proyectada debajo de la retícula
+        const s00 = aIso(0, 0, 0);
+        const sL0 = aIso(largo, 0, 0);
+        const sLA = aIso(largo, alto, 0);
+        const s0A = aIso(0, alto, 0);
+        rellenarPoligonoIso([s00, sL0, sLA, s0A], 'rgba(15, 23, 42, 0.08)', null);
+
         if (!soloEstructura) {
-            rellenarPoligonoIso([c00, cL0, cLA, c0A], 'rgba(226, 232, 240, 0.65)', null);
+            rellenarPoligonoIso([c00, cL0, cLA, c0A], 'rgba(255, 255, 255, 0.72)', null);
         }
 
         const modU = 1.20;
         const modV = 0.60;
 
         for (let u = modU; u < largo; u += modU) {
-            trazarLineaIso(aIso(u, 0, elevacion), aIso(u, alto, elevacion), '#64748b', soloEstructura ? 2.2 : 1.4);
+            trazarLineaIso(aIso(u, 0, elevacion), aIso(u, alto, elevacion), '#64748b', soloEstructura ? 2.6 : 1.6);
         }
         for (let v = modV; v < alto; v += modV) {
-            trazarLineaIso(aIso(0, v, elevacion), aIso(largo, v, elevacion), '#2563eb', soloEstructura ? 1.8 : 1.2, soloEstructura ? [] : [4, 3]);
+            trazarLineaIso(aIso(0, v, elevacion), aIso(largo, v, elevacion), '#2563eb', soloEstructura ? 2.1 : 1.3, soloEstructura ? [] : [4, 3]);
         }
 
-        trazarLineaIso(c00, cL0, '#001a40', 3.5);
-        trazarLineaIso(cL0, cLA, '#001a40', 3.5);
-        trazarLineaIso(cLA, c0A, '#001a40', 3.5);
-        trazarLineaIso(c0A, c00, '#001a40', 3.5);
+        // Perfil ángulo perimetral con grosor
+        trazarLineaIso(c00, cL0, '#001a40', 4);
+        trazarLineaIso(cL0, cLA, '#001a40', 4);
+        trazarLineaIso(cLA, c0A, '#001a40', 4);
+        trazarLineaIso(c0A, c00, '#001a40', 4);
 
         if (soloEstructura) {
             for (let u = 0.6; u < largo; u += 1.2) {
                 for (let v = 0.6; v < alto; v += 1.2) {
                     const baseP = aIso(u, v, elevacion);
-                    trazarLineaIso(baseP, { x: baseP.x, y: baseP.y - 14 }, '#94a3b8', 1.2, [2, 2]);
+                    trazarLineaIso(baseP, { x: baseP.x, y: baseP.y - 16 }, '#94a3b8', 1.4, [2, 2]);
                 }
             }
         }
@@ -609,22 +653,28 @@ function verEsquemaVisual() {
         const dLA = aIso(largo, alto, elevacion);
         const d0A = aIso(0, alto, elevacion);
 
-        rellenarPoligonoIso([d00, dL0, dLA, d0A], 'rgba(241, 245, 249, 0.7)', null);
+        const p00 = aIso(0, 0, 0);
+        const pL0 = aIso(largo, 0, 0);
+        const pLA = aIso(largo, alto, 0);
+        const p0A = aIso(0, alto, 0);
+        rellenarPoligonoIso([p00, pL0, pLA, p0A], 'rgba(15, 23, 42, 0.08)', null);
+
+        rellenarPoligonoIso([d00, dL0, dLA, d0A], 'rgba(255, 255, 255, 0.72)', null);
 
         for (let i = 0; i < cantParal; i++) {
             const v = cantParal === 1 ? alto / 2 : (i * alto) / (cantParal - 1);
-            trazarLineaIso(aIso(0, v, elevacion), aIso(largo, v, elevacion), '#d97706', 2.2);
+            trazarLineaIso(aIso(0, v, elevacion), aIso(largo, v, elevacion), '#d97706', 2.8);
         }
 
         for (let i = 0; i < cantOmega; i++) {
             const u = cantOmega === 1 ? largo / 2 : (i * largo) / (cantOmega - 1);
-            trazarLineaIso(aIso(u, 0, elevacion), aIso(u, alto, elevacion), '#2563eb', 1.6);
+            trazarLineaIso(aIso(u, 0, elevacion), aIso(u, alto, elevacion), '#2563eb', 1.8);
         }
 
-        trazarLineaIso(d00, dL0, '#001a40', 3.5);
-        trazarLineaIso(dL0, dLA, '#001a40', 3.5);
-        trazarLineaIso(dLA, d0A, '#001a40', 3.5);
-        trazarLineaIso(d0A, d00, '#001a40', 3.5);
+        trazarLineaIso(d00, dL0, '#001a40', 4);
+        trazarLineaIso(dL0, dLA, '#001a40', 4);
+        trazarLineaIso(dLA, d0A, '#001a40', 4);
+        trazarLineaIso(d0A, d00, '#001a40', 4);
 
         ctx.fillStyle = '#001a40';
         ctx.font = 'bold 12px sans-serif';
