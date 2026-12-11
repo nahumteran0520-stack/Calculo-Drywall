@@ -199,13 +199,15 @@ function generarResultados() {
                     <td><strong>Tornillo Estructural</strong></td>
                     <td>1854067</td>
                     <td style="text-align: left;">${pTornilloEst.descripcion}</td>
-                    <td><strong>${cantPaqEstructural} paq</strong></td> <td style="width: 120px;">$${pTornilloEst.precio.toFixed(2)}</td>
+                    <td><strong>${cantPaqEstructural} paq</strong></td>
+                    <td style="width: 120px;">$${pTornilloEst.precio.toFixed(2)}</td>
                 </tr>
                 <tr>
                     <td><strong>Tornillo Laminero</strong></td>
                     <td>1854068</td>
                     <td style="text-align: left;">${pTornilloLam.descripcion}</td>
-                    <td><strong>${cantPaqLamineroSimple} paq</strong></td> <td style="width: 120px;">$${pTornilloLam.precio.toFixed(2)}</td>
+                    <td><strong>${cantPaqLamineroSimple} paq</strong></td>
+                    <td style="width: 120px;">$${pTornilloLam.precio.toFixed(2)}</td>
                 </tr>
             `;
 
@@ -214,13 +216,15 @@ function generarResultados() {
                     <td><strong>Tornillo Estructural</strong></td>
                     <td>1854067</td>
                     <td style="text-align: left;">${pTornilloEst.descripcion}</td>
-                    <td><strong>${cantPaqEstructural} paq</strong></td> <td style="width: 120px;">$${pTornilloEst.precio.toFixed(2)}</td>
+                    <td><strong>${cantPaqEstructural} paq</strong></td>
+                    <td style="width: 120px;">$${pTornilloEst.precio.toFixed(2)}</td>
                 </tr>
                 <tr>
                     <td><strong>Tornillo Laminero (Doble)</strong></td>
                     <td>1854068</td>
                     <td style="text-align: left;">${pTornilloLam.descripcion}</td>
-                    <td><strong>${cantPaqLamineroDoble} paq</strong></td> <td style="width: 120px;">$${pTornilloLam.precio.toFixed(2)}</td>
+                    <td><strong>${cantPaqLamineroDoble} paq</strong></td>
+                    <td style="width: 120px;">$${pTornilloLam.precio.toFixed(2)}</td>
                 </tr>
             `;
         }
@@ -234,21 +238,27 @@ function generarResultados() {
                 <td><strong>Laminas</strong></td>
                 <td>3020002</td>
                 <td style="text-align: left;">${pLaminas.descripcion}</td>
-                <td><strong>${cantLaminasSimple}</strong></td> <td style="width: 120px;">$${pLaminas.precio.toFixed(2)}</td>
+                <td><strong>${cantLaminasSimple}</strong></td>
+                <td style="width: 120px;">$${pLaminas.precio.toFixed(2)}</td>
             </tr>
             <tr>
                 <td><strong>Riel</strong></td>
                 <td>3020106</td>
                 <td style="text-align: left;">${pRiel.descripcion}</td>
-                <td><strong>${cantRiel}</strong></td> <td style="width: 120px;">$${pRiel.precio.toFixed(2)}</td>
+                <td><strong>${cantRiel}</strong></td>
+                <td style="width: 120px;">$${pRiel.precio.toFixed(2)}</td>
             </tr>
             <tr>
                 <td><strong>Paral</strong></td>
                 <td>3020108</td>
-                <td style="text-align: left;">${pParal.descripcion} (Sep:${distanciaParales}m)</td>
-                <td><strong>${cantParal}</strong></td> <td style="width: 120px;">$${pParal.precio.toFixed(2)}</td>
+                <td style="text-align: left;">${pParal.descripcion} (Sep: ${distanciaParales}m)</td>
+                <td><strong>${cantParal}</strong></td>
+                <td style="width: 120px;">$${pParal.precio.toFixed(2)}</td>
             </tr>
-            ${htmlTornillosSimple} <tr> <td colspan="4" style="text-align: right;"><strong>ESTIMADO TOTAL:</strong></td> <td><strong>$${totalSimple.toFixed(2)}</strong></td>
+            ${htmlTornillosSimple}
+            <tr>
+                <td colspan="4" style="text-align: right;"><strong>ESTIMADO TOTAL:</strong></td>
+                <td><strong>$${totalSimple.toFixed(2)}</strong></td>
             </tr>
 
             <tr><td colspan="5" style="background-color: #cbd5e1; font-weight: bold; color: #1a4472;">CÁLCULO POR AMBOS LADOS (Doble cara)</td></tr>
@@ -256,9 +266,13 @@ function generarResultados() {
                 <td><strong>Laminas (Doble)</strong></td>
                 <td>3020002</td>
                 <td style="text-align: left;">${pLaminas.descripcion}</td>
-                <td><strong>${cantLaminasDobleCara}</strong></td> <td style="width: 120px;">$${pLaminas.precio.toFixed(2)}</td>
+                <td><strong>${cantLaminasDobleCara}</strong></td>
+                <td style="width: 120px;">$${pLaminas.precio.toFixed(2)}</td>
             </tr>
-            ${htmlTornillosDoble} <tr> <td colspan="4" style="text-align: right;"><strong>ESTIMADO TOTAL (DOBLE CARA):</strong></td> <td><strong>$${totalDoble.toFixed(2)}</strong></td>
+            ${htmlTornillosDoble}
+            <tr>
+                <td colspan="4" style="text-align: right;"><strong>ESTIMADO TOTAL (DOBLE CARA):</strong></td>
+                <td><strong>$${totalDoble.toFixed(2)}</strong></td>
             </tr>
         `;
     } else if (tipoActual === 'cielo_suspendido') {
@@ -279,7 +293,8 @@ function generarResultados() {
                 <td><strong>Laminas</strong></td>
                 <td>3015030</td>
                 <td style="text-align: left;">${pLam.descripcion}</td>
-                <td><strong>${cantLaminas}</strong></td> <td style="width: 120px;">$${pLam.precio.toFixed(2)}</td>
+                <td><strong>${cantLaminas}</strong></td>
+                <td style="width: 120px;">$${pLam.precio.toFixed(2)}</td>
             </tr>
         `;
 
@@ -291,25 +306,32 @@ function generarResultados() {
                     (cantSecundario * pSec.precio) + (cantAngulo * pAng.precio);
 
         htmlTabla = `
-            <tr><td colspan="5" style="background-color: #e2e8f0; font-weight: bold; color: #1a4472;">${tituloTablaSuspendido}</td></tr>${htmlLaminasSuspendido}
+            <tr><td colspan="5" style="background-color: #e2e8f0; font-weight: bold; color: #1a4472;">${tituloTablaSuspendido}</td></tr>
+            ${htmlLaminasSuspendido}
             <tr>
                 <td><strong>Perfil Principal</strong></td>
                 <td>3015002</td>
                 <td style="text-align: left;">${pPrin.descripcion}</td>
-                <td><strong>${cantPrincipal}</strong></td> <td style="width: 120px;">$${pPrin.precio.toFixed(2)}</td>
+                <td><strong>${cantPrincipal}</strong></td>
+                <td style="width: 120px;">$${pPrin.precio.toFixed(2)}</td>
             </tr>
             <tr>
                 <td><strong>Perfil Secundario</strong></td>
                 <td>3015004</td>
                 <td style="text-align: left;">${pSec.descripcion}</td>
-                <td><strong>${cantSecundario}</strong></td> <td style="width: 120px;">$${pSec.precio.toFixed(2)}</td>
+                <td><strong>${cantSecundario}</strong></td>
+                <td style="width: 120px;">$${pSec.precio.toFixed(2)}</td>
             </tr>
             <tr>
                 <td><strong>Perfil Ángulo</strong></td>
                 <td>3015008</td>
                 <td style="text-align: left;">${pAng.descripcion}</td>
                 <td><strong>${cantAngulo}</strong></td>
-                <td style="width: 120px;">$${pAng.precio.toFixed(2)}</td> </tr> <tr> <td colspan="4" style="text-align: right;"><strong>ESTIMADO TOTAL:</strong></td> <td><strong>$${total.toFixed(2)}</strong></td>
+                <td style="width: 120px;">$${pAng.precio.toFixed(2)}</td>
+            </tr>
+            <tr>
+                <td colspan="4" style="text-align: right;"><strong>ESTIMADO TOTAL:</strong></td>
+                <td><strong>$${total.toFixed(2)}</strong></td>
             </tr>
         `;
     } else {
@@ -347,3 +369,362 @@ function generarResultados() {
                     <td>1854067</td>
                     <td style="text-align: left;">${pTornilloEst.descripcion}</td>
                     <td><strong>${cantPaqEstructuralCielo} paq</strong></td>
+                    <td style="width: 120px;">$${pTornilloEst.precio.toFixed(2)}</td>
+                </tr>
+                <tr>
+                    <td><strong>Tornillo Laminero</strong></td>
+                    <td>1854068</td>
+                    <td style="text-align: left;">${pTornilloLam.descripcion}</td>
+                    <td><strong>${cantPaqLamineroCielo} paq</strong></td>
+                    <td style="width: 120px;">$${pTornilloLam.precio.toFixed(2)}</td>
+                </tr>
+            `;
+        }
+
+        const totalCielo = (cantLaminasCielo * pLaminasC.precio) + 
+                           (cantRielCielo * pRielC.precio) + 
+                           (cantParalCielo * pParalC.precio) + 
+                           (cantOmega * pOmega.precio) + 
+                           subtotalTornillosCielo;
+
+        htmlTabla = `
+            <tr><td colspan="5" style="background-color: #e2e8f0; font-weight: bold; color: #1a4472;">CÁLCULO CIELO RASO DRYWALL</td></tr>
+            <tr>
+                <td><strong>Laminas</strong></td>
+                <td>3020001</td>
+                <td style="text-align: left;">${pLaminasC.descripcion}</td>
+                <td><strong>${cantLaminasCielo}</strong></td>
+                <td style="width: 120px;">$${pLaminasC.precio.toFixed(2)}</td>
+            </tr>
+            <tr>
+                <td><strong>Riel</strong></td>
+                <td>3020100</td>
+                <td style="text-align: left;">${pRielC.descripcion}</td>
+                <td><strong>${cantRielCielo}</strong></td>
+                <td style="width: 120px;">$${pRielC.precio.toFixed(2)}</td>
+            </tr>
+            <tr>
+                <td><strong>Paral</strong></td>
+                <td>3020101</td>
+                <td style="text-align: left;">${pParalC.descripcion}</td>
+                <td><strong>${cantParalCielo}</strong></td>
+                <td style="width: 120px;">$${pParalC.precio.toFixed(2)}</td>
+            </tr>
+            <tr>
+                <td><strong>Omega</strong></td>
+                <td>3020102</td>
+                <td style="text-align: left;">${pOmega.descripcion}</td>
+                <td><strong>${cantOmega}</strong></td>
+                <td style="width: 120px;">$${pOmega.precio.toFixed(2)}</td>
+            </tr>
+            ${htmlTornillosCielo}
+            <tr>
+                <td colspan="4" style="text-align: right;"><strong>ESTIMADO TOTAL:</strong></td>
+                <td><strong>$${totalCielo.toFixed(2)}</strong></td>
+            </tr>
+        `;
+    }
+
+    htmlTabla += `
+        <tr>
+            <td colspan="5">
+                <div class="nota-asesor">
+                    💡 <strong>¡Importante!</strong> Consulta con el asesor la disponibilidad en inventario para procesar tu compra.
+                </div>
+            </td>
+        </tr>
+    `;
+
+    document.getElementById('tabla-cuerpo').innerHTML = htmlTabla;
+    document.getElementById('seccion-calculo').classList.add('hidden');
+    document.getElementById('seccion-resultados').classList.remove('hidden');
+}
+
+function verEsquemaVisual() {
+    const tituloEsquema = document.getElementById('titulo-esquema');
+    const canvas = document.getElementById('canvas-esquema');
+    const ctx = canvas.getContext('2d');
+    const leyendaContainer = document.getElementById('leyenda-esquema');
+
+    const alto = parseFloat(document.getElementById('alto').value) || 2.5;
+    const largo = parseFloat(document.getElementById('largo').value) || 3.0;
+    const soloEstructura = Boolean(ultimosCalculos.soloEstructura);
+
+    document.getElementById('seccion-resultados').classList.add('hidden');
+    document.getElementById('seccion-esquema').classList.remove('hidden');
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const cos30 = Math.cos(Math.PI / 6);
+    const sin30 = Math.sin(Math.PI / 6);
+
+    const maxW = canvas.width - 140;
+    const maxH = canvas.height - 130;
+    const anchoIsoUnit = (largo + alto) * cos30;
+    const altoIsoUnit = (largo + alto) * sin30 + (tipoActual === 'pared' ? alto * 0.65 : 24);
+    const scale = Math.min(maxW / Math.max(anchoIsoUnit, 1), maxH / Math.max(altoIsoUnit, 1), 58);
+
+    const originX = canvas.width / 2 + ((alto - largo) * cos30 * scale) / 2;
+    const originY = tipoActual === 'pared'
+        ? canvas.height * 0.68 - ((largo + alto) * sin30 * scale) / 2
+        : canvas.height * 0.54 - ((largo + alto) * sin30 * scale) / 2;
+
+    function aIso(u, v, z = 0) {
+        return {
+            x: originX + (u - v) * cos30 * scale,
+            y: originY + (u + v) * sin30 * scale - (z * scale)
+        };
+    }
+
+    function trazarLineaIso(p1, p2, color, grosor = 2, dash = []) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = grosor;
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    function rellenarPoligonoIso(puntos, fillColor, strokeColor = null, grosor = 1.5) {
+        if (!puntos.length) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(puntos[0].x, puntos[0].y);
+        for (let i = 1; i < puntos.length; i++) {
+            ctx.lineTo(puntos[i].x, puntos[i].y);
+        }
+        ctx.closePath();
+        if (fillColor) {
+            ctx.fillStyle = fillColor;
+            ctx.fill();
+        }
+        if (strokeColor) {
+            ctx.strokeStyle = strokeColor;
+            ctx.lineWidth = grosor;
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
+
+    if (tipoActual === 'pared') {
+        tituloEsquema.innerText = 'Esquema Isométrico: Pared con Drywall';
+        const cantParal = ultimosCalculos.cantParal > 0 ? ultimosCalculos.cantParal : 6;
+        const profZ = Math.min(alto, 2.6) * 0.72;
+
+        const p00 = aIso(0, 0, 0);
+        const pL0 = aIso(largo, 0, 0);
+        const pLT = aIso(largo, 0.25, 0);
+        const p0T = aIso(0, 0.25, 0);
+        rellenarPoligonoIso([p00, pL0, pLT, p0T], '#e2e8f0', '#001a40', 2);
+
+        const s00 = aIso(0, 0, profZ);
+        const sL0 = aIso(largo, 0, profZ);
+        const sLT = aIso(largo, 0.25, profZ);
+        const s0T = aIso(0, 0.25, profZ);
+        rellenarPoligonoIso([s00, sL0, sLT, s0T], '#f1f5f9', '#001a40', 2);
+
+        trazarLineaIso(aIso(0, 0, 0), aIso(largo, 0, 0), '#001a40', 4);
+        trazarLineaIso(aIso(0, 0, profZ), aIso(largo, 0, profZ), '#001a40', 4);
+
+        for (let i = 0; i < cantParal; i++) {
+            const u = cantParal === 1 ? largo / 2 : (i * largo) / (cantParal - 1);
+            trazarLineaIso(aIso(u, 0, 0), aIso(u, 0, profZ), '#d97706', 2.5);
+        }
+
+        ctx.fillStyle = '#001a40';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Largo: ${largo} m  |  Alto: ${alto} m  |  Área: ${(largo * alto).toFixed(2)} m²`, canvas.width / 2, canvas.height - 16);
+
+        leyendaContainer.innerHTML = `
+            <div class="leyenda-item"><span class="punto-color" style="background:#001a40;"></span> Riel Superior e Inferior (Total: ${ultimosCalculos.cantRiel || 2})</div>
+            <div class="leyenda-item"><span class="punto-color" style="background:#d97706;"></span> Paral Vertical (Total: ${cantParal})</div>
+        `;
+
+    } else if (tipoActual === 'cielo_suspendido') {
+        tituloEsquema.innerText = soloEstructura
+            ? 'Esquema Isométrico: Cielo Raso Suspendido (Solo Estructura)'
+            : 'Esquema Isométrico: Cielo Raso Suspendido (1.20×0.60)';
+
+        const elevacion = soloEstructura ? 0.45 : 0.35;
+        const c00 = aIso(0, 0, elevacion);
+        const cL0 = aIso(largo, 0, elevacion);
+        const cLA = aIso(largo, alto, elevacion);
+        const c0A = aIso(0, alto, elevacion);
+
+        if (!soloEstructura) {
+            rellenarPoligonoIso([c00, cL0, cLA, c0A], 'rgba(226, 232, 240, 0.65)', null);
+        }
+
+        const modU = 1.20;
+        const modV = 0.60;
+
+        for (let u = modU; u < largo; u += modU) {
+            trazarLineaIso(aIso(u, 0, elevacion), aIso(u, alto, elevacion), '#64748b', soloEstructura ? 2.2 : 1.4);
+        }
+        for (let v = modV; v < alto; v += modV) {
+            trazarLineaIso(aIso(0, v, elevacion), aIso(largo, v, elevacion), '#2563eb', soloEstructura ? 1.8 : 1.2, soloEstructura ? [] : [4, 3]);
+        }
+
+        trazarLineaIso(c00, cL0, '#001a40', 3.5);
+        trazarLineaIso(cL0, cLA, '#001a40', 3.5);
+        trazarLineaIso(cLA, c0A, '#001a40', 3.5);
+        trazarLineaIso(c0A, c00, '#001a40', 3.5);
+
+        if (soloEstructura) {
+            for (let u = 0.6; u < largo; u += 1.2) {
+                for (let v = 0.6; v < alto; v += 1.2) {
+                    const baseP = aIso(u, v, elevacion);
+                    trazarLineaIso(baseP, { x: baseP.x, y: baseP.y - 14 }, '#94a3b8', 1.2, [2, 2]);
+                }
+            }
+        }
+
+        ctx.fillStyle = '#001a40';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        const modoTxt = soloEstructura ? 'Solo Estructura (Sin Láminas)' : 'Estructura + Láminas 1.20×0.60';
+        ctx.fillText(`${modoTxt}  |  Ancho: ${alto} m × Largo: ${largo} m (${(alto * largo).toFixed(2)} m²)`, canvas.width / 2, canvas.height - 16);
+
+        leyendaContainer.innerHTML = `
+            <div class="leyenda-item"><span class="punto-color" style="background:#001a40;"></span> Perfil Ángulo (Total: ${ultimosCalculos.cantRiel || 0})</div>
+            <div class="leyenda-item"><span class="punto-color" style="background:#64748b;"></span> Perfil Principal (Total: ${ultimosCalculos.cantParal || 0})</div>
+            <div class="leyenda-item"><span class="punto-color" style="background:#2563eb;"></span> Perfil Secundario (Total: ${ultimosCalculos.cantOmega || 0})</div>
+        `;
+
+    } else {
+        tituloEsquema.innerText = 'Esquema Isométrico: Cielo Raso Drywall';
+        const cantParal = ultimosCalculos.cantParal > 0 ? ultimosCalculos.cantParal : 4;
+        const cantOmega = ultimosCalculos.cantOmega > 0 ? ultimosCalculos.cantOmega : 8;
+        const elevacion = 0.35;
+
+        const d00 = aIso(0, 0, elevacion);
+        const dL0 = aIso(largo, 0, elevacion);
+        const dLA = aIso(largo, alto, elevacion);
+        const d0A = aIso(0, alto, elevacion);
+
+        rellenarPoligonoIso([d00, dL0, dLA, d0A], 'rgba(241, 245, 249, 0.7)', null);
+
+        for (let i = 0; i < cantParal; i++) {
+            const v = cantParal === 1 ? alto / 2 : (i * alto) / (cantParal - 1);
+            trazarLineaIso(aIso(0, v, elevacion), aIso(largo, v, elevacion), '#d97706', 2.2);
+        }
+
+        for (let i = 0; i < cantOmega; i++) {
+            const u = cantOmega === 1 ? largo / 2 : (i * largo) / (cantOmega - 1);
+            trazarLineaIso(aIso(u, 0, elevacion), aIso(u, alto, elevacion), '#2563eb', 1.6);
+        }
+
+        trazarLineaIso(d00, dL0, '#001a40', 3.5);
+        trazarLineaIso(dL0, dLA, '#001a40', 3.5);
+        trazarLineaIso(dLA, d0A, '#001a40', 3.5);
+        trazarLineaIso(d0A, d00, '#001a40', 3.5);
+
+        ctx.fillStyle = '#001a40';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Ancho: ${alto} m × Largo: ${largo} m  |  Área: ${(alto * largo).toFixed(2)} m²`, canvas.width / 2, canvas.height - 16);
+
+        leyendaContainer.innerHTML = `
+            <div class="leyenda-item"><span class="punto-color" style="background:#001a40;"></span> Riel Marco (Total: ${ultimosCalculos.cantRiel || 0})</div>
+            <div class="leyenda-item"><span class="punto-color" style="background:#d97706;"></span> Paral (Total: ${cantParal})</div>
+            <div class="leyenda-item"><span class="punto-color" style="background:#2563eb;"></span> Omega (Total: ${cantOmega})</div>
+        `;
+    }
+}
+
+function volverResultados() {
+    document.getElementById('seccion-esquema').classList.add('hidden');
+    document.getElementById('seccion-resultados').classList.remove('hidden');
+}
+
+function registrarUsoEnGoogleSheets(proyecto) {
+    const urlScriptApp = "https://script.google.com/macros/s/AKfycbye2stKEpDnShv-dVjcJ6sBSf8qN7x4xqTgsm8PY_0lq9zbEv0KP_-445wbJpP5tXly/exec";
+    const iframeId = 'hidden-sheet-iframe';
+    let iframe = document.getElementById(iframeId);
+    
+    if (!iframe) {
+        iframe = document.createElement('iframe');
+        iframe.id = iframeId;
+        iframe.style.display = 'none';
+        document.body.appendChild(iframe);
+    }
+    
+    iframe.src = `${urlScriptApp}?proyecto=${encodeURIComponent(proyecto)}&nocache=${new Date().getTime()}`;
+}
+
+function exportarEsquemaPDF() {
+    const canvas = document.getElementById('canvas-esquema');
+    const titulo = document.getElementById('titulo-esquema').innerText;
+    
+    const cantRielesFinal = ultimosCalculos.cantRiel > 0 ? ultimosCalculos.cantRiel : 2;
+    const cantParalesFinal = ultimosCalculos.cantParal > 0 ? ultimosCalculos.cantParal : 0;
+    const cantOmegaFinal = ultimosCalculos.cantOmega > 0 ? ultimosCalculos.cantOmega : 0;
+
+    let leyendaHTML = '';
+
+    if (tipoActual === 'pared') {
+        leyendaHTML = `
+            <div class="leyenda-item"><span class="punto-color" style="background:#001a40;"></span> Riel Superior e Inferior (Total: ${cantRielesFinal} unidades)</div>
+            <div class="leyenda-item"><span class="punto-color" style="background:#d97706;"></span> Paral Vertical (Total: ${cantParalesFinal} unidades)</div>
+        `;
+    } else if (tipoActual === 'cielo_suspendido') {
+        leyendaHTML = `
+            <div class="leyenda-item"><span class="punto-color" style="background:#001a40;"></span> Perfil Ángulo (Total: ${cantRielesFinal} unidades)</div>
+            <div class="leyenda-item"><span class="punto-color" style="background:#64748b;"></span> Perfil Principal (Total: ${cantParalesFinal} unidades)</div>
+            <div class="leyenda-item"><span class="punto-color" style="background:#2563eb;"></span> Perfil Secundario (Total: ${cantOmegaFinal} unidades)</div>
+        `;
+    } else {
+        leyendaHTML = `
+            <div class="leyenda-item"><span class="punto-color" style="background:#001a40;"></span> Riel (Marco) (Total: ${cantRielesFinal} unidades)</div>
+            <div class="leyenda-item"><span class="punto-color" style="background:#d97706;"></span> Paral (Total: ${cantParalesFinal} unidades)</div>
+            <div class="leyenda-item"><span class="punto-color" style="background:#2563eb;"></span> Omega (Total: ${cantOmegaFinal} unidades)</div>
+        `;
+    }
+
+    const imagenDataURL = canvas.toDataURL('image/png');
+    const ventanaPDF = window.open('', '_blank');
+    
+    ventanaPDF.document.write(`
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+            <meta charset="UTF-8">
+            <title>${titulo}</title>
+            <style>
+                body { font-family: Arial, sans-serif; text-align: center; color: #001a40; margin: 20px; }
+                h2 { margin-bottom: 5px; }
+                .subtitulo { font-size: 14px; color: #555; margin-bottom: 20px; }
+                img { max-width: 100%; height: auto; border: 1px solid #ccc; box-shadow: 0px 4px 6px rgba(0,0,0,0.1); margin-bottom: 20px; }
+                .leyenda-container { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-top: 15px; }
+                .leyenda-item { display: flex; align-items: center; font-size: 13px; font-weight: bold; }
+                .punto-color { width: 12px; height: 12px; display: inline-block; margin-right: 6px; border-radius: 2px; }
+                @media print { body { margin: 0; } button { display: none; } }
+            </style>
+        </head>
+        <body>
+            <h2>${titulo}</h2>
+            <div class="subtitulo">Presupuesto y Distribución Técnica de Materiales</div>
+            <div><img src="${imagenDataURL}" alt="Esquema Técnico Drywall"></div>
+            <div class="leyenda-container">${leyendaHTML}</div>
+            <script>window.onload = function() { window.print(); }</script>
+        </body>
+        </html>
+    `);
+    
+    ventanaPDF.document.close();
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(() => console.log('Service Worker registrado'))
+      .catch(err => console.error('Error SW:', err));
+  });
+}
