@@ -58,6 +58,12 @@
                 <label for="incluir-tornillos" style="margin: 0; cursor: pointer; font-weight: 600; color: var(--epa-azul-oscuro);">Incluir tornillería (Estructural y Laminero)</label>
             </div>
 
+            <!-- Opción exclusiva para Cielo Raso Suspendido: solo estructura sin láminas -->
+            <div id="contenedor-solo-estructura" class="form-group hidden" style="display: flex; align-items: center; gap: 10px; margin: 15px 0;">
+                <input type="checkbox" id="solo-estructura" style="width: 20px; height: 20px; cursor: pointer;">
+                <label for="solo-estructura" style="margin: 0; cursor: pointer; font-weight: 600; color: var(--epa-azul-oscuro);">Solo estructura (sin láminas)</label>
+            </div>
+
             <button class="btn-calcular" onclick="generarResultados()">CALCULAR</button>
         </div>
 
@@ -106,4 +112,3 @@
     <script src="script.js"></script>
 </body>
 </html>
-         
