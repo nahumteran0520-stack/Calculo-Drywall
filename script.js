@@ -229,4 +229,121 @@ function generarResultados() {
         const totalDoble = (cantLaminasDobleCara * pLaminas.precio) + (cantRiel * pRiel.precio) + (cantParal * pParal.precio) + subtotalTornillosDoble;
 
         htmlTabla = `
-            <tr><td colspan="5" style="background-color: #e2e8f0; font-weight: bold; color: #1a4472;">CÁLCULO NORMAL (
+            <tr><td colspan="5" style="background-color: #e2e8f0; font-weight: bold; color: #1a4472;">CÁLCULO NORMAL (Una sola cara)</td></tr>
+            <tr>
+                <td><strong>Laminas</strong></td>
+                <td>3020002</td>
+                <td style="text-align: left;">${pLaminas.descripcion}</td>
+                <td><strong>${cantLaminasSimple}</strong></td> <td style="width: 120px;">$${pLaminas.precio.toFixed(2)}</td>
+            </tr>
+            <tr>
+                <td><strong>Riel</strong></td>
+                <td>3020106</td>
+                <td style="text-align: left;">${pRiel.descripcion}</td>
+                <td><strong>${cantRiel}</strong></td> <td style="width: 120px;">$${pRiel.precio.toFixed(2)}</td>
+            </tr>
+            <tr>
+                <td><strong>Paral</strong></td>
+                <td>3020108</td>
+                <td style="text-align: left;">${pParal.descripcion} (Sep:${distanciaParales}m)</td>
+                <td><strong>${cantParal}</strong></td> <td style="width: 120px;">$${pParal.precio.toFixed(2)}</td>
+            </tr>
+            ${htmlTornillosSimple} <tr> <td colspan="4" style="text-align: right;"><strong>ESTIMADO TOTAL:</strong></td> <td><strong>$${totalSimple.toFixed(2)}</strong></td>
+            </tr>
+
+            <tr><td colspan="5" style="background-color: #cbd5e1; font-weight: bold; color: #1a4472;">CÁLCULO POR AMBOS LADOS (Doble cara)</td></tr>
+            <tr>
+                <td><strong>Laminas (Doble)</strong></td>
+                <td>3020002</td>
+                <td style="text-align: left;">${pLaminas.descripcion}</td>
+                <td><strong>${cantLaminasDobleCara}</strong></td> <td style="width: 120px;">$${pLaminas.precio.toFixed(2)}</td>
+            </tr>
+            ${htmlTornillosDoble} <tr> <td colspan="4" style="text-align: right;"><strong>ESTIMADO TOTAL (DOBLE CARA):</strong></td> <td><strong>$${totalDoble.toFixed(2)}</strong></td>
+            </tr>
+        `;
+    } else if (tipoActual === 'cielo_suspendido') {
+        const cantLaminas = soloEstructura ? 0 : Math.ceil(area / 0.72);
+        const cantAngulo = Math.ceil(((alto + largo) * 2) / 3.00);
+        const cantPrincipal = Math.ceil(area * 0.23);
+        const cantSecundario = Math.ceil(area * 1.37);
+
+        ultimosCalculos = { cantParal: cantPrincipal, cantOmega: cantSecundario, cantRiel: cantAngulo, cantLaminas, soloEstructura };
+
+        const pLam = obtenerDatosProducto('3015030');
+        const pPrin = obtenerDatosProducto('3015002');
+        const pSec = obtenerDatosProducto('3015004');
+        const pAng = obtenerDatosProducto('3015008');
+
+        const htmlLaminasSuspendido = soloEstructura ? '' : `
+            <tr>
+                <td><strong>Laminas</strong></td>
+                <td>3015030</td>
+                <td style="text-align: left;">${pLam.descripcion}</td>
+                <td><strong>${cantLaminas}</strong></td> <td style="width: 120px;">$${pLam.precio.toFixed(2)}</td>
+            </tr>
+        `;
+
+        const tituloTablaSuspendido = soloEstructura
+            ? 'CÁLCULO CIELO RASO SUSPENDIDO (SOLO ESTRUCTURA)'
+            : 'CÁLCULO CIELO RASO SUSPENDIDO (1.20x0.60)';
+
+        const total = (cantLaminas * pLam.precio) + (cantPrincipal * pPrin.precio) + 
+                    (cantSecundario * pSec.precio) + (cantAngulo * pAng.precio);
+
+        htmlTabla = `
+            <tr><td colspan="5" style="background-color: #e2e8f0; font-weight: bold; color: #1a4472;">${tituloTablaSuspendido}</td></tr>${htmlLaminasSuspendido}
+            <tr>
+                <td><strong>Perfil Principal</strong></td>
+                <td>3015002</td>
+                <td style="text-align: left;">${pPrin.descripcion}</td>
+                <td><strong>${cantPrincipal}</strong></td> <td style="width: 120px;">$${pPrin.precio.toFixed(2)}</td>
+            </tr>
+            <tr>
+                <td><strong>Perfil Secundario</strong></td>
+                <td>3015004</td>
+                <td style="text-align: left;">${pSec.descripcion}</td>
+                <td><strong>${cantSecundario}</strong></td> <td style="width: 120px;">$${pSec.precio.toFixed(2)}</td>
+            </tr>
+            <tr>
+                <td><strong>Perfil Ángulo</strong></td>
+                <td>3015008</td>
+                <td style="text-align: left;">${pAng.descripcion}</td>
+                <td><strong>${cantAngulo}</strong></td>
+                <td style="width: 120px;">$${pAng.precio.toFixed(2)}</td> </tr> <tr> <td colspan="4" style="text-align: right;"><strong>ESTIMADO TOTAL:</strong></td> <td><strong>$${total.toFixed(2)}</strong></td>
+            </tr>
+        `;
+    } else {
+        // Cielo Raso Drywall
+        const anchoArea = alto; 
+        const largoArea = largo;
+        const rendimientoLamina = 2.976;
+        const largoPerfil = 3.0;
+
+        const cantLaminasCielo = Math.ceil(area / rendimientoLamina);
+        const cantRielCielo = Math.ceil(((anchoArea + largoArea) / largoPerfil) * 2);
+        const cantParalCielo = Math.ceil((largoArea / largoPerfil) * (anchoArea / 1.20));
+        const cantOmega = Math.ceil((anchoArea / largoPerfil) * (largoArea / 0.40));
+
+        ultimosCalculos = { cantParal: cantParalCielo, cantOmega: cantOmega, cantRiel: cantRielCielo, cantLaminas: cantLaminasCielo, soloEstructura: false };
+
+        const pLaminasC = obtenerDatosProducto('3020001');
+        const pRielC = obtenerDatosProducto('3020100');
+        const pParalC = obtenerDatosProducto('3020101');
+        const pOmega = obtenerDatosProducto('3020102');
+        const pTornilloEst = obtenerDatosProducto('1854067');
+        const pTornilloLam = obtenerDatosProducto('1854068');
+
+        const cantPaqEstructuralCielo = Math.ceil((area * 15 * 1.1) / 75);
+        const cantPaqLamineroCielo = Math.ceil((area * 14 * 1.1) / 12);
+
+        let subtotalTornillosCielo = 0;
+        let htmlTornillosCielo = '';
+
+        if (incluirTornillos) {
+            subtotalTornillosCielo = (cantPaqEstructuralCielo * pTornilloEst.precio) + (cantPaqLamineroCielo * pTornilloLam.precio);
+            htmlTornillosCielo = `
+                <tr>
+                    <td><strong>Tornillo Estructural</strong></td>
+                    <td>1854067</td>
+                    <td style="text-align: left;">${pTornilloEst.descripcion}</td>
+                    <td><strong>${cantPaqEstructuralCielo} paq</strong></td>
